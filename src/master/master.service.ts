@@ -33,6 +33,7 @@ import {
   DeleteHargaBSUSchema,
   DeleteHargaPengepulSchema,
   DeleteJenisSampahSchema,
+  DeleteWargaSchema,
   UpdateBankSampahSchema,
   UpdateHargaBSISchema,
   UpdateJenisSampahBSUSchema,
@@ -53,6 +54,7 @@ import {
   type DeleteHargaPengepulRequest,
   type DeleteJenisSampahRequest,
   type DeletePengepulRequest,
+  type DeleteWargaRequest,
   type ParamIdRequest,
   type UpdateBankSampahRequest,
   type UpdateHargaBSIRequest,
@@ -725,5 +727,49 @@ export const MasterService = {
     });
 
     return data;
+  },
+  async deleteWarga(request: DeleteWargaRequest, c: Context) {
+    const parsed = DeleteWargaSchema.parse(request);
+    const exist = await prisma.warga.findUnique({
+      where: { id: parsed.id },
+      select: { id: true, id_bank_sampah: true, saldo: true, status: true },
+    });
+    if (!exist) {
+      throw new HTTPException(HttpStatus.NOT_FOUND, {
+        message: "Warga tidak ditemukan",
+      });
+    }
+    const scopedTenant = resolveUnitId(c, exist.id_bank_sampah);
+
+    // Warga dengan riwayat/saldo tidak bisa dihapus permanen (FK Restrict),
+    // jadi dinonaktifkan agar audit & saldo tetap utuh.
+    return prisma.$transaction(async (tx) => {
+      const [penimbanganCount, transaksiCount] = await Promise.all([
+        tx.penimbangan.count({ where: { id_warga: exist.id } }),
+        tx.transaksi.count({ where: { id_warga: exist.id } }),
+      ]);
+      const hasHistory =
+        penimbanganCount > 0 || transaksiCount > 0 || Number(exist.saldo) > 0;
+
+      if (hasHistory) {
+        await tx.warga.update({
+          where: { id: exist.id, id_bank_sampah: scopedTenant },
+          data: { status: "nonaktif" },
+        });
+        return {
+          action: "deactivated" as const,
+          message:
+            "Warga memiliki riwayat transaksi, status diubah menjadi Nonaktif",
+        };
+      }
+
+      await tx.warga.delete({
+        where: { id: exist.id, id_bank_sampah: scopedTenant },
+      });
+      return {
+        action: "deleted" as const,
+        message: "Warga berhasil dihapus",
+      };
+    });
   },
 };

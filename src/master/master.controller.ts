@@ -22,6 +22,7 @@ import {
   type DeleteHargaPengepulRequest,
   type DeleteJenisSampahRequest,
   type DeletePengepulRequest,
+  type DeleteWargaRequest,
   type UpdateBankSampahRequest,
   type UpdateHargaBSIRequest,
   type UpdateJenisSampahBSURequest,
@@ -214,4 +215,10 @@ MasterController.patch("/warga/:id", async (c: Context) => {
   const body: UpdateWargaRequest = await c.req.json();
   const data = await MasterService.updateWarga(param.id, body, c);
   return c.json({ data }, HttpStatus.CREATED);
+});
+
+MasterController.post("/warga/delete", async (c: Context) => {
+  const body: DeleteWargaRequest = await c.req.json();
+  const data = await MasterService.deleteWarga(body, c);
+  return c.json({ data }, HttpStatus.OK);
 });

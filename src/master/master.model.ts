@@ -116,7 +116,12 @@ export const UpdateWargaSchema = z.object({
   id_bank_sampah: z.string().optional(),
 });
 
+export const DeleteWargaSchema = z.object({
+  id: z.uuid(),
+});
+
 export type UpdateWargaRequest = z.infer<typeof UpdateWargaSchema>;
+export type DeleteWargaRequest = z.infer<typeof DeleteWargaSchema>;
 export type CreateWargaRequest = z.infer<typeof CreateWargaSchema>;
 export type DeletePengepulRequest = z.infer<typeof DeletePengepulSchema>;
 export type UpdatePengepulRequest = z.infer<typeof UpdatePengepulSchema>;
