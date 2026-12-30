@@ -102,8 +102,6 @@ export async function QueryDetailPenjualanPengepul(ids: string[]) {
     where dpp.id_penjualan_ke_pengepul in (${Prisma.join(ids)})
     order by dpp.id asc`;
 }
-
-// Setoran BSU -> BSI yang belum dijual ke pengepul (id_penjualan_ke_pengepul null).
 export async function QueryAntreanIndukBsi(
   idBankSampahBsi: string,
   take: number,
@@ -157,9 +155,6 @@ export async function QueryAntreanIndukBsiDetails(ids: string[]) {
     where dpi.id_penjualan_ke_induk in (${Prisma.join(ids)})
     order by dpi.id asc`;
 }
-
-// Sisa stok per jenis untuk satu BSI: sampah diterima dari BSU dikurangi
-// sampah sudah dijual ke pengepul. Dipertahankan untuk endpoint /stok.
 export async function QueryStokBsi(
   idBankSampah: string,
   client: Prisma.TransactionClient | typeof prisma = prisma,

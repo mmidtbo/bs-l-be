@@ -27,7 +27,6 @@ export const AuthGuard = createMiddleware(async (c, next) => {
   }
 
   let idBankSampah = payload.id_bank_sampah ?? null;
-  // Backfill tenant from DB for sessions issued before id_bank_sampah was added to JWT.
   if (
     !idBankSampah &&
     payload.sub &&
@@ -73,8 +72,6 @@ export const RequireSuperUser = createMiddleware(async (c, next) => {
   }
   await next();
 });
-
-// Resolve tenant scope from the authenticated user, never from client input for bound roles.
 export function resolveUnitId(c: Context, requested?: string | null): string {
   const user = c.get("user") as JWT_PAYLOAD | undefined;
 
@@ -106,8 +103,6 @@ export function resolveUnitId(c: Context, requested?: string | null): string {
     message: "Akses ditolak",
   });
 }
-
-// Resolve an optional tenant filter without allowing bound roles to cross tenants.
 export function resolveOptionalUnitId(
   c: Context,
   requested?: string | null,
@@ -169,8 +164,6 @@ export function requireBsi(c: Context): JWT_PAYLOAD {
   }
   return user;
 }
-
-// Read scope for the bank_sampah directory: null means full admin access.
 export function bankSampahReadScope(
   c: Context,
 ): { ownId: string; includeAllBsi: boolean } | null {
@@ -186,8 +179,6 @@ export function bankSampahReadScope(
     includeAllBsi: user.role === "petugas_bsu",
   };
 }
-
-// BSI price lists are read by any bound role for a specific BSI, never for another BSU.
 export function resolveBsiPriceReadScope(
   c: Context,
   requested?: string | null,

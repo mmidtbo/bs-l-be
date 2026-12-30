@@ -40,8 +40,6 @@ async function resolveBsi(c: Context, idBankSampah: string) {
       message: "Petugas tidak ditemukan",
     });
   }
-
-  // A BSI-bound actor is locked to its own unit; BSU/admin may pick a BSI.
   const bsiId =
     user.role === "petugas_bsi"
       ? resolveUnitId(c, idBankSampah)
@@ -66,9 +64,6 @@ async function resolveBsi(c: Context, idBankSampah: string) {
 }
 
 export const PenjualanPengepulService = {
-  // BSI menjual lot setoran BSU -> BSI ke pengepul. Sama seperti penjualan-induk,
-  // lot dipilih eksplisit & di-claim atomik; yang masuk kas BSI adalah selisih
-  // (margin) antara total pendapatan pengepul dan modal setor BSI.
   async catat(request: CatatPenjualanPengepulRequest, c: Context) {
     const parsed = CatatPenjualanPengepulSchema.parse(request);
     const { petugas, bsi } = await resolveBsi(c, parsed.id_bank_sampah);
@@ -108,8 +103,6 @@ export const PenjualanPengepulService = {
           message: "Beberapa setoran ke BSI tidak ditemukan",
         });
       }
-
-      // Claim the selected lots so they cannot be sold to a pengepul twice.
       const created = await tx.penjualan_ke_pengepul.create({
         data: {
           id_bank_sampah: bsi.id,
@@ -177,7 +170,6 @@ export const PenjualanPengepulService = {
       const total_pendapatan = round2(
         details.reduce((acc, item) => acc + item.subtotal, 0),
       );
-      // Modal BSI = total setor BSU -> BSI (harga BSI) dari lot yang dijual.
       const modal = round2(
         indukRows.reduce((sum, row) => sum + Number(row.total_uang), 0),
       );
@@ -233,8 +225,6 @@ export const PenjualanPengepulService = {
 
     return penjualan;
   },
-
-  // Stok agregat BSI (dipertahankan untuk endpoint /stok).
   async stok(query: StokBsiQuery, c: Context) {
     const { bsi } = await resolveBsi(c, query.id_bank_sampah);
     const rows = await QueryStokBsi(bsi.id);
@@ -249,8 +239,6 @@ export const PenjualanPengepulService = {
       })),
     };
   },
-
-  // Setoran BSU -> BSI yang belum dijual ke pengepul, untuk dipilih di form.
   async antrean(query: AntreanIndukBsiQuery, c: Context) {
     const { bsi } = await resolveBsi(c, query.id_bank_sampah);
     const offset = (query.page - 1) * query.limit;

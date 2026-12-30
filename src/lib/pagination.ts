@@ -43,13 +43,6 @@ export type BankSampahPaginationQuery = z.infer<
 export type PengepulPaginationQuery = z.infer<typeof PengepulPaginationSchema>;
 export type WargaPaginationQuery = z.infer<typeof WargaPaginationSchema>;
 
-// export function pageArgs(query: PaginationQuery) {
-//   return {
-//     skip: (query.page - 1) * query.limit,
-//     take: query.limit,
-//   };
-// }
-
 export function pageMeta(total: number, query: PaginationQuery) {
   return {
     page: query.page,

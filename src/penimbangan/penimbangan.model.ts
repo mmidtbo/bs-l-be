@@ -92,7 +92,6 @@ export type RiwayatFilter = {
 };
 
 export type DetailMap = Map<string, PenimbanganRiwayatItem["details"]>;
-// details (many) , but penimbangan (one), so push details to penimbangan.
 export function groupDetailsByPenimbangan(
   rows: DetailTimbanganRow[],
 ): DetailMap {

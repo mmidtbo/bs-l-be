@@ -1,9 +1,5 @@
 import z from "zod";
 import { PaginationSchema } from "../lib/pagination";
-
-// id_bank_sampah here is the receiving BSI, not the pengepul.
-// penjualan_ke_induk_ids are the BSU -> BSI deposit lots being sold on;
-// like penimbangan_ids in penjualan-induk, they are claimed atomically.
 export const CatatPenjualanPengepulSchema = z.object({
   id_bank_sampah: z.uuid(),
   id_pengepul: z.uuid(),

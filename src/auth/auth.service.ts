@@ -31,8 +31,6 @@ export const AuthService = {
         message: "Username ini sudah ada",
       });
     }
-
-    // Bound roles are tied to one unit; admins may stay unbound (all units).
     const expectedTipe =
       parsed.role === "petugas_bsu"
         ? "bsu"

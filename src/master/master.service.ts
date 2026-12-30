@@ -704,7 +704,6 @@ export const MasterService = {
         message: "Warga tidak ditemukan",
       });
     }
-    // Lock to the warga's current tenant; moving across tenants requires admin scope.
     const scopedTenant = resolveUnitId(c, exist.id_bank_sampah);
     const payload: wargaUpdateInput = {};
 
@@ -740,9 +739,6 @@ export const MasterService = {
       });
     }
     const scopedTenant = resolveUnitId(c, exist.id_bank_sampah);
-
-    // Warga dengan riwayat/saldo tidak bisa dihapus permanen (FK Restrict),
-    // jadi dinonaktifkan agar audit & saldo tetap utuh.
     return prisma.$transaction(async (tx) => {
       const [penimbanganCount, transaksiCount] = await Promise.all([
         tx.penimbangan.count({ where: { id_warga: exist.id } }),

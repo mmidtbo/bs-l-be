@@ -53,8 +53,6 @@ export const PenimbanganService = {
     });
 
     const uniqueJenisId = Array.from(new Set(jenisIds));
-
-    // find jenis_sampah from db
     const jenis_sampah = await prisma.harga_sampah_bsu.findMany({
       where: {
         id_jenis_sampah: {
@@ -74,8 +72,6 @@ export const PenimbanganService = {
         message: `Beberapa jenis sampah dengan tidak ditemukan`,
       });
     }
-
-    // match jenis_sampah db and parsed
     const details = parsed.items.map((item) => {
       const jenis = jenis_sampah.find(
         (j) => j.id_jenis_sampah === item.id_jenis_sampah,

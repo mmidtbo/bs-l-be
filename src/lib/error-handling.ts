@@ -48,8 +48,6 @@ const GlobalError = async (err: unknown, c: Context) => {
   } else {
     winstonlogger.error(`Unknown error: ${JSON.stringify(err)}`);
   }
-
-  // fallback
   c.status(500);
 
   return c.json({

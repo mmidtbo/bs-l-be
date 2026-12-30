@@ -33,8 +33,6 @@ async function resolveBsi(c: Context, idBsi?: string) {
       message: "Petugas tidak ditemukan",
     });
   }
-
-  // Bound BSI users can only act as their own BSI; others may select a BSI.
   let bsiId = idBsi;
   if (user.role === "petugas_bsi") {
     bsiId = resolveUnitId(c, idBsi);
@@ -59,12 +57,9 @@ async function resolveBsi(c: Context, idBsi?: string) {
 }
 
 export const PenjualanIndukService = {
-  // BSU setor sampah ke BSI: harga BSI dipakai untuk total, margin masuk kas BSU langsung.
   async catat(request: CatatPenjualanIndukRequest, c: Context) {
     const parsed = CatatPenjualanIndukSchema.parse(request);
     const { petugas, bsi, user } = await resolveBsi(c, parsed.id_bank_sampah_bsi);
-
-    // A BSU-bound actor may only sell on behalf of its own BSU.
     const idBsu = resolveUnitId(c, parsed.id_bank_sampah);
     if (user.role === "petugas_bsu" && bsi.id === idBsu) {
       throw new HTTPException(HttpStatus.FORBIDDEN, {
@@ -221,7 +216,6 @@ export const PenjualanIndukService = {
 
   async riwayat(query: PenjualanIndukRiwayatQuery, c: Context) {
     const user = c.get("user") as JWT_PAYLOAD | undefined;
-    // BSU users see only their own sales; BSI/admin may filter by BSU.
     let idBankSampah = query.id_bank_sampah;
     if (user?.role === "petugas_bsu") {
       idBankSampah = resolveUnitId(c, query.id_bank_sampah);
