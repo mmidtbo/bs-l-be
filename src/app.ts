@@ -1,5 +1,4 @@
-import { Context, Hono, type Env, type Input } from "hono";
-import { rateLimiter } from "hono-rate-limiter";
+import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 import AuthController from "./auth/auth.controller";
@@ -14,13 +13,6 @@ import { Bootstrap } from "./bootstrap/bootstrap.service";
 
 const app = new Hono();
 
-const limiter = rateLimiter({
-  windowMs: 60 * 1000,
-  limit: 5,
-  keyGenerator: (c: Context<Env, string, Input>): string =>
-    c.req.header("x-forwarded-for") || "unknown",
-});
-
 app.use(
   "/*",
   cors({
@@ -29,11 +21,16 @@ app.use(
         ? Bun.env.CORS_ORIGIN_PROD
         : Bun.env.CORS_ORIGIN_DEV,
     credentials: true,
+    exposeHeaders: [
+      "Retry-After",
+      "RateLimit-Limit",
+      "RateLimit-Remaining",
+      "RateLimit-Reset",
+    ],
   }),
 );
 
 app.use("/*", logger());
-app.use("/api/auth", limiter);
 app
   .basePath("/api")
   .route("/auth", AuthController)

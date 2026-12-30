@@ -13,5 +13,6 @@ declare module "bun" {
     AD_EMAIL: string;
     AD_PASSWORD: string;
     AD_NAME: string;
+    TRUST_PROXY?: string;
   }
 }
