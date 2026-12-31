@@ -3,6 +3,7 @@ import {
   bank_sampah_status,
   bank_sampah_tipe,
   jenis_sampah_status,
+  pengepul_status,
   warga_status,
 } from "../../prisma/generated/enums";
 
@@ -221,7 +222,7 @@ export type QueryListPengepul = {
   nama: string;
   alamat: string | null;
   kontak: string | null;
-  status: bank_sampah_status;
+  status: pengepul_status;
   created_at: Date;
 };
 
@@ -231,20 +232,20 @@ export type TotalPengepul = {
 
 export type QueryListWarga = {
   id: string;
-  nama: string;
+  nama_lengkap: string | null;
   alamat: string | null;
   kontak: string | null;
   status: warga_status;
   saldo: number;
   created_at: Date;
   id_bank_sampah: string;
-  nama_bank_sampah: string;
-  tipe_bank_sampah: string;
+  nama_bank_sampah: string | null;
+  tipe_bank_sampah: bank_sampah_tipe | null;
   alamat_bank_sampah: string | null;
   kontak_bank_sampah: string | null;
-  status_bank_sampah: bank_sampah_status;
-  created_at_bank_sampah: Date;
-  saldo_bank_sampah: number;
+  status_bank_sampah: bank_sampah_status | null;
+  created_at_bank_sampah: Date | null;
+  saldo_bank_sampah: number | null;
 };
 
 export type TotalWarga = {
