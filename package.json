@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "sh": "bunx tsc --noemit && bun run --watch src/index.ts",
+    "start:prod": "bunx tsc --noemit && bun run src/index.ts",
     "check": "bunx tsc --noEmit",
     "pull": "bunx prisma db pull",
     "generate": "bunx prisma generate",

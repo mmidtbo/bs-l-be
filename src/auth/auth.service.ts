@@ -84,6 +84,14 @@ export const AuthService = {
         role: true,
         status: true,
         id_bank_sampah: true,
+        isSuperUser: true,
+        bank_sampah: {
+          select: {
+            id: true,
+            nama: true,
+            tipe: true,
+          },
+        },
       },
     });
 
@@ -105,6 +113,13 @@ export const AuthService = {
         id_bank_sampah: true,
         status: true,
         isSuperUser: true,
+        bank_sampah: {
+          select: {
+            id: true,
+            nama: true,
+            tipe: true,
+          },
+        },
       },
     });
 
@@ -130,6 +145,8 @@ export const AuthService = {
       role: user.role,
       status: user.status,
       id_bank_sampah: user.id_bank_sampah,
+      isSuperUser: user.isSuperUser,
+      bank_sampah: user.bank_sampah ?? null,
     };
   },
 

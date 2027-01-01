@@ -1,5 +1,6 @@
 import z from "zod";
 import type {
+  bank_sampah_tipe,
   petugas_role,
   petugas_status,
 } from "../../prisma/generated/enums";
@@ -39,6 +40,12 @@ export type AuthResponse = {
   role: petugas_role;
   status: petugas_status;
   id_bank_sampah: string | null;
+  isSuperUser: boolean | null;
+  bank_sampah: {
+    id: string;
+    nama: string;
+    tipe: bank_sampah_tipe;
+  } | null;
 };
 
 export type UserForToken = {
